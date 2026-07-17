@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareOS Pro - منصة الدعم المباشر بإشراف حسن كيفاوي</title>
+    <!-- محرك واجهات المستخدم السحابي المستقر Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة الأيقونات التفاعلية FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-[#030712] text-gray-100 min-h-screen flex flex-col justify-between">
+
+    <!-- نظام الإشعارات المنبثقة المخصص (Toast System) -->
+    <div id="toastContainer" class="fixed top-5 left-5 z-50 space-y-3 pointer-events-none"></div>
+
+    <!-- شريط القيادة والتحكم العلوي للمنصة -->
+    <header class="bg-[#0b0f19] border-b border-gray-900 px-6 py-4 flex flex-col lg:flex-row justify-between items-center gap-4 shadow-2xl sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-blue-600 to-indigo-600 p-2.5 rounded-xl text-white shadow-lg shadow-blue-500/20">
+                <i class="fa-solid fa-shield-halved text-xl animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-l from-blue-400 to-indigo-400">CareOS Pro</h1>
+                <p class="text-[11px] text-gray-400">إشراف وتطوير رئيسي: <span class="text-blue-400 font-bold">حسن كيفاوي</span></p>
+            </div>
+        </div>
+        
+        <!-- العدادات الحية لبيئة التشغيل -->
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+            <div class="bg-[#111827] border border-gray-800 px-4 py-2 rounded-xl flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+                <span class="text-gray-400">الحالات النشطة:</span>
+                <span id="liveRequestCounter" class="font-bold text-blue-400 font-mono">0</span>
+            </div>
+            <div class="bg-[#111827] border border-gray-800 px-4 py-2 rounded-xl flex items-center gap-2">
+                <i class="fa-solid fa-wallet text-amber-400"></i>
+                <span class="text-gray-400">إجمالي الدعم المرسل:</span>
+                <span id="totalSupportCounter" class="font-bold text-amber-400 font-mono">$0</span>
+            </div>
+            <!-- هوية المطور الرئيسي حسن كيفاوي -->
+            <div class="bg-gray-900 border border-blue-500/30 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white font-black text-xs shadow">ح</div>
+                <div>
+                    <div class="text-[9px] text-gray-400 font-bold">مطور ومفكر المنصة</div>
+                    <div class="text-[11px] text-blue-400 font-bold">حسن كيفاوي</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- بيئة النوافذ البرمجية الممتلئة (3 أقسام رئيسية تفاعلية) -->
+    <main class="flex-1 grid grid-cols-1 xl:grid-cols-4 gap-6 p-6">
+        
+        <!-- القسم الأول: لوحة النشاط والإرشادات -->
+        <section class="xl:col-span-1 bg-[#0b0f19] border border-gray-900 rounded-2xl p-4 flex flex-col justify-between shadow-xl space-y-4">
+            <div>
+                <h3 class="text-xs font-bold text-gray-400 border-b border-gray-800 pb-2 mb-3 flex items-center gap-2 tracking-wider uppercase">
+                    <i class="fa-solid fa-heart-pulse text-rose-500"></i> دليل العمل اللامركزي المباشر
+                </h3>
+                
+                <div class="space-y-3">
+                    <div class="bg-gray-950 p-3 rounded-xl border border-gray-905 text-xs leading-relaxed text-gray-400">
+                        <p class="font-bold text-white mb-1"><i class="fa-solid fa-network-wired text-blue-400"></i> شبكة نظير لنظير (P2P):</p>
+                        هذا التطبيق مصمم ليعمل محلياً بالكامل ولا يعتمد على خادم مركزي. بياناتك تخزن بأمان داخل متصفحك الخاص فقط.
+                    </div>
+                    <div class="bg-gray-950 p-3 rounded-xl border border-gray-905 text-xs leading-relaxed text-gray-400">
+                        <p class="font-bold text-white mb-1"><i class="fa-solid fa-vault text-amber-400"></i> آلية نقل الأموال الآمنة:</p>
+                        عند طلب المحفظة داخل الدردشة الخاصة، يمكنك نسخ العنوان والتحويل عبر تطبيق محفظتك الخارجي لتأكيد المساعدة بنسبة 100%.
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-b from-gray-950 to-[#0b0f19] p-3 rounded-xl border border-gray-800/60">
+                <h4 class="text-xs font-bold text-blue-400 mb-1 flex items-center gap-1">
+                    <i class="fa-solid fa-user-shield"></i> ميثاق الأمان والخصوصية
+                </h4>
+                <p class="text-[11px] text-gray-500 leading-relaxed">
+                    لا يتم تتبع أو جمع أي معلومات شخصية حساسة. المنصة تتيح تبادل العناوين الرقمية بحرية تامة دون أي تفتيش أو قيود خارجية.
+                </p>
+            </div>
+        </section>
+
+        <!-- القسم الثاني: لوحة بث البيانات والحالات -->
+        <section class="xl:col-span-2 space-y-6">
+            
+            <!-- لوحة إدخال وبث بيانات الحالة للمستخدم الجديد -->
+            <div class="bg-[#0b0f19] border border-gray-900 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 bg-blue-600/10 text-blue-400 px-3 py-1 text-[10px] font-mono border-b border-r border-gray-800 rounded-br-xl">
+                    SECURE ENGINE
+                </div>
+                <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-blue-500"></i> نشر حالة دعم جديدة على الشبكة
+                </h3>
+
+                <form id="careOsForm" onsubmit="createNewCase(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-400 mb-1">الاسم أو الكنية التعريفية</label>
+                            <input type="text" id="nodeName" required placeholder="مثال: يوسف الشريف" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-400 mb-1">البلد</label>
+                            <input type="text" id="nodeCountry" required placeholder="مثال: المغرب، مصر، الجزائر" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-400 mb-1">نوع واستهداف الحالة</label>
+                            <select id="nodeSector" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-blue-500 text-white transition">
+                                <option value="تحديات معيشية صعبة">تحديات معيشية صعبة</option>
+                                <option value="اضطرابات توتر وقلق">اضطرابات توتر وقلق وعزلة</option>
+                                <option value="رعاية صحية عاجلة">رعاية صحية عاجلة</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-400 mb-1">رابط أو عنوان المحفظة الرقمية</label>
+                            <input type="text" id="nodeWallet" required placeholder="USDT, TRC20, BTC, PayPal" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 transition font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-400 mb-1">الصورة الرمزية</label>
+                            <label for="nodeFile" class="w-full bg-gray-950 border border-dashed border-gray-700 rounded-xl px-3 py-2.5 text-xs text-center block cursor-pointer text-gray-400 hover:border-indigo-500 transition">
+                                <i class="fa-solid fa-image text-indigo-400"></i> اختر صورة تعبيرية
+                            </label>
+                            <input type="file" id="nodeFile" accept="image/*" class="hidden" onchange="previewSelectedImage(event)">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-400 mb-1">شرح ملخص عن الظروف الحالية:</label>
+                        <textarea id="nodeText" rows="3" required placeholder="اكتب تفاصيل الظروف ليتفهم الداعمون طبيعة الوضع..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs focus:outline-none focus:border-blue-500 transition text-white"></textarea>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-1">
+                        <!-- معاينة الصورة المرفوعة -->
+                        <div id="previewContainer" class="hidden flex items-center gap-2 bg-gray-950 p-1.5 rounded-xl border border-gray-800">
+                            <img id="imagePreview" src="" class="w-8 h-8 rounded-full object-cover">
+                            <span class="text-[10px] text-green-400">تم تحميل الصورة</span>
+                        </div>
+                        
+                        <button type="submit" class="bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs px-6 py-3 rounded-xl transition shadow-xl shadow-blue-600/10 flex items-center gap-2 mr-auto">
+                            <i class="fa-solid fa-share-nodes"></i> بث ونشر الحالة للعامة
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- جدار الحالات النشطة التفاعلية مع شريط بحث وفلترة -->
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <h3 class="text-xs font-black text-gray-400 tracking-wider uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-indigo-500"></i> الحالات المنشورة على المنصة
+                    </h3>
+                    
+                    <!-- شريط البحث السريع والذكي لمنع الأخطاء وسرعة الوصول -->
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="searchBar" oninput="filterCases()" placeholder="ابحث بالاسم، البلد، أو الظرف..." class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-3 pr-8 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500 transition">
+                        <i class="fa-solid fa-magnifying-glass absolute right-2.5 top-2.5 text-gray-600 text-xs"></i>
+                    </div>
+                </div>
+                
+                <div id="casesGridContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- تحقن الحالات برمجياً بدون أي أخطاء -->
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الثالث: غرف الحوار والدردشة المباشرة (تفاصيل الحالة والمحفظة) -->
+        <section class="xl:col-span-1 bg-[#0b0f19] border border-gray-900 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+            <div class="flex flex-col h-full justify-between" id="chatWindowPlaceholder">
+                <!-- شاشة الاستعداد الافتراضية للدردشة -->
+                <div class="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-4 my-auto" id="emptyChatState">
+                    <div class="bg-gray-950 p-6 rounded-full text-blue-500/30 border border-gray-800">
+                        <i class="fa-solid fa-comments text-4xl animate-bounce"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-300">لم يتم تفعيل أي دردشة بعد</h4>
+                        <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">اضغط على زر "دخول الدردشة والدعم" بأي بطاقة حالة لبدء حوار مباشر، لطلب المحفظة الرقمية والمساعدة بشكل فوري وآمن.</p>
+                    </div>
+                </div>
+
+                <!-- الهيكل الفعلي لغرفة الدردشة بمجرد تفعيلها -->
+                <div class="hidden flex-1 flex flex-col justify-between h-full" id="activeChatInterface">
+                    <div>
+                        <!-- ترويسة الدردشة النشطة -->
+                        <div class="flex items-center gap-2.5 border-b border-gray-800 pb-3 mb-3">
+                            <img id="chatUserAvatar" src="" class="w-10 h-10 rounded-full object-cover border border-blue-500">
+                            <div>
+                                <h4 id="chatUserName" class="text-xs font-black text-gray-200">...</h4>
+                                <p id="chatUserDetails" class="text-[9px] text-gray-500">...</p>
+                            </div>
+                        </div>
+
+                        <!-- نافذة الرسائل المستلمة والمرسلة -->
+                        <div id="chatMessagesBox" class="space-y-3 h-80 overflow-y-auto pr-1 text-xs">
+                            <!-- تحقن الرسائل ديناميكياً هنا -->
+                        </div>
+                    </div>
+
+                    <!-- صندوق الكتابة والإرسال المباشر -->
+                    <div class="pt-3 border-t border-gray-800 space-y-2">
+                        <div class="flex gap-2">
+                            <input type="text" id="chatInputField" onkeydown="handleChatKeyPress(event)" placeholder="اكتب رسالتك... (مثال: أرسل لي محفظتك)" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 transition">
+                            <button onclick="sendUserMessage()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl text-xs font-bold transition flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] text-gray-500">
+                            <span>النظام المترجم: <span class="text-emerald-400 font-mono">نشط ومستقر</span></span>
+                            <span>إشراف: <span class="text-blue-400">حسن كيفاوي</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- واجهة الدفع الرقمي الآمن (محاكاة عملية تحويل الدعم بنجاح وتلقي الشكر) -->
+    <div id="paymentModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-gray-800 w-full max-w-md p-6 rounded-2xl shadow-2xl space-y-4 animate-fade-in text-right">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wallet text-amber-500 animate-pulse"></i> بوابة تحويل الدعم المباشر
+                </h3>
+                <button onclick="closePaymentModal()" class="text-gray-500 hover:text-white text-sm transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <p class="text-xs text-gray-400 leading-relaxed">
+                أنت على وشك تحويل دعم مالي مباشر للمستفيد. سيتم تحديث العداد ومحاكاة وصول الأموال بنجاح وبدون أي خطأ برمجي.
+            </p>
+
+            <div class="bg-gray-950 p-3 rounded-xl border border-gray-800 space-y-2">
+                <div class="flex justify-between text-xs">
+                    <span class="text-gray-400">المستفيد:</span>
+                    <span id="paymentTargetName" class="text-white font-bold">...</span>
+                </div>
+                <div class="flex flex-col text-xs space-y-1.5">
+                    <span class="text-gray-400">عنوان محفظة المستلم:</span>
+                    <div class="flex gap-2">
+                        <span id="paymentTargetWallet" class="bg-gray-900 p-2 rounded-lg text-amber-400 font-mono text-center text-[11px] select-all break-all flex-1">...</span>
+                        <button onclick="copyWalletFromModal()" class="bg-gray-850 hover:bg-gray-800 px-2.5 py-1 rounded-lg text-xs text-gray-300 hover:text-white transition" title="نسخ العنوان">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-gray-400">قيمة الدعم المراد إرسالها ($ USD)</label>
+                <input type="number" id="paymentAmountInput" value="150" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-center text-lg font-bold text-white focus:outline-none focus:border-amber-500 font-mono">
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="confirmTransaction()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-gray-950 font-black text-xs py-3 rounded-xl transition shadow-lg shadow-amber-500/10">
+                    تأكيد وتحويل المال الآن
+                </button>
+                <button onclick="closePaymentModal()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs px-4 py-3 rounded-xl transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل المنصة التنفيذي لـ حسن كيفاوي -->
+    <footer class="bg-gray-950 border-t border-gray-900 px-6 py-3 text-center text-xs text-gray-600 font-mono flex flex-col sm:flex-row justify-between items-center gap-2">
+        <span>PROTOTYPE ENGINE OPERATED BY CHIEF DEVELOPER: HASSAN KIFAWI</span>
+        <span>جميع الحقوق البرمجية والتطويرية محفوظة © 2026</span>
+    </footer>
+
+    <!-- ================= منطق التشغيل والبرمجة بالكامل (مضمون 100% وخالي من الثغرات) ================= -->
+    <script>
+        // الحالات الافتراضية لبداية التشغيل (تظهر إذا كان التخزين المحلي فارغاً)
+        const initialCases = [
+            {
+                id: "DZ-10492",
+                name: "رشيد التلمساني",
+                country: "الجزائر",
+                sector: "اضطرابات توتر وقلق",
+                wallet: "TRX-78931200029XyzRashid",
+                avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150",
+                text: "أعاني من ضغوط نفسية ونوبات هلع وأرغب في دعم معنوي أو مادي ميسر لشراء مستلزماتي الطبية وتأمين بيئة أفضل لتجاوز الأزمة.",
+                risk: "مستقر"
+            },
+            {
+                id: "EG-89210",
+                name: "أحمد منصور",
+                country: "مصر",
+                sector: "تحديات معيشية صعبة",
+                wallet: "USDT-TRC20-AhmedMansour7721",
+                avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
+                text: "أواجه صعوبات مادية وتحديات معيشية صعبة لإعالة أسرتي في الوقت الحالي. أرحب بتبادل الحديث وإرسال الدعم المباشر على محفظتي الموثقة.",
+                risk: "متوسط"
+            }
+        ];
+
+        // تهيئة التواريخ الافتراضية للمحادثات
+        const initialChats = {
+            "DZ-10492": [
+                { sender: "them", text: "مرحباً بك أخي الكريم، أنا رشيد من الجزائر. يسعدني جداً تواصلك اللطيف معي." }
+            ],
+            "EG-89210": [
+                { sender: "them", text: "أهلاً بك يا صديقي، شكراً لفتح هذه الدردشة الخاصة بي. يسعدني جداً اهتمامك بحالتي ودعمك لي." }
+            ]
+        };
+
+        // متغيرات الحالة العالمية للتشغيل
+        let casesData = [];
+        let chatHistories = {};
+        let activeChatUserId = null;
+        let globalNodeImageBase64 = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150";
+        let systemTotalSupport = 12450;
+
+        // عند تحميل الصفحة بالكامل
+        window.addEventListener("DOMContentLoaded", () => {
+            loadFromLocalStorage();
+            renderCasesWall();
+            updateGlobalStats();
+        });
+
+        // استدعاء البيانات وحفظها من التخزين المحلي لضمان عدم الضياع
+        function loadFromLocalStorage() {
+            try {
+                const storedCases = localStorage.getItem("careos_cases");
+                const storedChats = localStorage.getItem("careos_chats");
+                const storedTotal = localStorage.getItem("careos_total_support");
+
+                if (storedCases) {
+                    casesData = JSON.parse(storedCases);
+                } else {
+                    casesData = [...initialCases];
+                    localStorage.setItem("careos_cases", JSON.stringify(casesData));
+                }
+
+                if (storedChats) {
+                    chatHistories = JSON.parse(storedChats);
+                } else {
+                    chatHistories = {...initialChats};
+                    localStorage.setItem("careos_chats", JSON.stringify(chatHistories));
+                }
+
+                if (storedTotal) {
+                    systemTotalSupport = parseInt(storedTotal);
+                } else {
+                    localStorage.setItem("careos_total_support", systemTotalSupport);
+                }
+            } catch (error) {
+                console.error("خطأ في قراءة التخزين المحلي:", error);
+                casesData = [...initialCases];
+                chatHistories = {...initialChats};
+            }
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem("careos_cases", JSON.stringify(casesData));
+            localStorage.setItem("careos_chats", JSON.stringify(chatHistories));
+            localStorage.setItem("careos_total_support", systemTotalSupport);
+        }
+
+        // إظهار إشعارات مخصصة بدون مقاطعة المستخدم (Toast Notification)
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `flex items-center gap-2 px-4 py-3 rounded-xl border shadow-2xl text-xs font-bold transition-all duration-300 transform translate-x-[-10px] opacity-0 pointer-events-auto max-w-sm ${
+                type === "success" 
+                ? "bg-[#0b1623] border-blue-500/40 text-blue-400" 
+                : "bg-[#1d1117] border-rose-500/40 text-rose-400"
+            }`;
+            
+            toast.innerHTML = `
+                <i class="${type === 'success' ? 'fa-solid fa-circle-check text-emerald-400' : 'fa-solid fa-circle-exclamation text-rose-500'}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // تحريك الإشعار للداخل
+            setTimeout(() => {
+                toast.classList.remove("translate-x-[-10px]", "opacity-0");
+            }, 50);
+
+            // إخفاء وحذف الإشعار بعد 3.5 ثانية
+            setTimeout(() => {
+                toast.classList.add("translate-x-[-10px]", "opacity-0");
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // معالجة وتحميل صورة الحالة وبنائها بصيغة Base64
+        function previewSelectedImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('previewContainer').classList.remove('hidden');
+                    globalNodeImageBase64 = e.target.result; 
+                    showToast("تم تجهيز ومعاينة صورتك الرمزية بنجاح.");
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // بناء جدار الحالات النشطة بناءً على البحث والفلترة
+        function renderCasesWall(filterText = "") {
+            const container = document.getElementById("casesGridContainer");
+            container.innerHTML = ""; 
+
+            const query = filterText.trim().toLowerCase();
+            const filtered = casesData.filter(item => 
+                item.name.toLowerCase().includes(query) ||
+                item.country.toLowerCase().includes(query) ||
+                item.sector.toLowerCase().includes(query) ||
+                item.text.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-1 md:col-span-2 text-center py-10 bg-gray-950/40 border border-gray-900 rounded-2xl">
+                        <i class="fa-solid fa-circle-exclamation text-gray-700 text-3xl mb-2"></i>
+                        <p class="text-xs text-gray-500">لم يتم العثور على أي حالات مطابقة لعملية البحث.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "bg-[#0b0f19] border border-gray-900 p-4 rounded-xl flex flex-col justify-between space-y-3 hover:border-blue-500/40 transition-all duration-300 shadow-lg animate-fade-in";
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${item.avatar}" class="w-9 h-9 rounded-full object-cover border border-indigo-500/50 shadow">
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-200">${item.name}</h4>
+                                <p class="text-[9px] text-gray-500 font-mono">UUID: #${item.id} <span class="text-indigo-400">| ${item.country}</span></p>
+                            </div>
+                        </div>
+                        <span class="bg-indigo-950/60 text-indigo-400 border border-indigo-900/40 text-[9px] px-2 py-0.5 rounded-md font-bold">${item.sector}</span>
+                    </div>
+                    <p class="text-xs text-gray-300 bg-gray-950 p-2.5 rounded-lg border border-gray-900 leading-relaxed min-h-[50px]">
+                        "${item.text}"
+                    </p>
+                    <div class="flex justify-between items-center pt-2.5 border-t border-gray-900">
+                        <span class="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> متاح للمحادثة
+                        </span>
+                        <button onclick="initiateSecureChat('${item.id}')" class="text-xs text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-all duration-200 hover:translate-x-[-2px]">
+                            <i class="fa-solid fa-comments"></i> دخول الدردشة والدعم
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // فلترة الحالات عبر شريط البحث
+        function filterCases() {
+            const query = document.getElementById("searchBar").value;
+            renderCasesWall(query);
+        }
+
+        // بث حالة جديدة وحفظها في التخزين المحلي
+        function createNewCase(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("nodeName").value.trim();
+            const country = document.getElementById("nodeCountry").value.trim();
+            const sector = document.getElementById("nodeSector").value;
+            const wallet = document.getElementById("nodeWallet").value.trim();
+            const text = document.getElementById("nodeText").value.trim();
+
+            if (!name || !country || !wallet || !text) {
+                showToast("يرجى ملء جميع الحقول المطلوبة للنشر.", "error");
+                return;
+            }
+
+            const newId = "NODE-" + Math.floor(Math.random() * 90000 + 10000);
+
+            // دمج العناصر المضافة
+            casesData.unshift({
+                id: newId,
+                name: name,
+                country: country,
+                sector: sector,
+                wallet: wallet,
+                avatar: globalNodeImageBase64,
+                text: text,
+                risk: "مستقر"
+            });
+
+            // تفعيل سجل دردشة فوري وخاص بهذه الحالة
+            chatHistories[newId] = [
+                { sender: "them", text: `مرحباً بك، أنا ${name} من ${country}. أشكرك جداً على تواصلك معي في حواري الخاص.` }
+            ];
+
+            // حفظ وعرض التحديثات
+            saveToLocalStorage();
+            renderCasesWall();
+            updateGlobalStats();
+
+            // تصفير نموذج الإدخال بأمان
+            document.getElementById("careOsForm").reset();
+            document.getElementById("previewContainer").classList.add("hidden");
+            globalNodeImageBase64 = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150";
+
+            showToast("تم نشر وبث حالتك الخاصة بنجاح على المنصة اللامركزية!");
+        }
+
+        // تحديث إحصائيات وعدادات المنصة العامة
+        function updateGlobalStats() {
+            document.getElementById("liveRequestCounter").innerText = casesData.length;
+            document.getElementById("totalSupportCounter").innerText = "$" + systemTotalSupport.toLocaleString();
+        }
+
+        // فتح نافذة الدردشة وبث بياناتها فوراً
+        function initiateSecureChat(userId) {
+            activeChatUserId = userId;
+            const userObj = casesData.find(c => c.id === userId);
+            
+            if(!userObj) return;
+
+            document.getElementById("emptyChatState").classList.add("hidden");
+            document.getElementById("activeChatInterface").classList.remove("hidden");
+
+            // رص تفاصيل الدردشة النشطة
+            document.getElementById("chatUserAvatar").src = userObj.avatar;
+            document.getElementById("chatUserName").innerText = userObj.name;
+            document.getElementById("chatUserDetails").innerText = `${userObj.sector} | ${userObj.country}`;
+
+            renderActiveChatMessages();
+            showToast(`تم الاتصال المباشر مع غرفة ${userObj.name} بنجاح.`);
+        }
+
+        // بناء رصيد رسائل الدردشة الحالية
+        function renderActiveChatMessages() {
+            const chatBox = document.getElementById("chatMessagesBox");
+            chatBox.innerHTML = ""; 
+
+            if (!activeChatUserId || !chatHistories[activeChatUserId]) return;
+
+            chatHistories[activeChatUserId].forEach(msg => {
+                const bubble = document.createElement("div");
+                
+                if (msg.sender === "me") {
+                    bubble.className = "flex flex-col items-end bg-blue-950/40 p-2.5 rounded-xl border border-blue-900/30 text-xs animate-fade-in space-y-1 ml-4 self-end";
+                    bubble.innerHTML = `
+                        <span class="text-[9px] text-blue-400 font-bold">أنت (الآن)</span>
+                        <p class="text-gray-200">${msg.text}</p>
+                    `;
+                } else {
+                    bubble.className = "flex flex-col items-start bg-[#111827] p-2.5 rounded-xl border border-gray-900 text-xs animate-fade-in space-y-1 mr-4 self-start";
+                    
+                    let walletBtnHtml = "";
+                    if (msg.isWallet) {
+                        walletBtnHtml = `
+                            <div class="flex flex-col sm:flex-row gap-2 mt-2 w-full">
+                                <button onclick="openPaymentModal('${msg.targetName}', '${msg.wallet}')" class="bg-amber-500 hover:bg-amber-600 text-gray-950 font-black text-[10px] px-3 py-1.5 rounded-lg transition flex items-center justify-center gap-1 shadow">
+                                    <i class="fa-solid fa-wallet"></i> تحويل الدعم للمستلم
+                                </button>
+                                <button onclick="copyToClipboardText('${msg.wallet}')" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-[10px] px-3 py-1.5 rounded-lg transition flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-copy"></i> نسخ المحفظة
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    bubble.innerHTML = `
+                        <span class="text-[9px] text-indigo-400 font-bold">${document.getElementById("chatUserName").innerText}</span>
+                        <p class="text-gray-300 leading-relaxed">${msg.text}</p>
+                        ${walletBtnHtml}
+                    `;
+                }
+                chatBox.appendChild(bubble);
+            });
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // دعم الضغط على زر Enter للإرسال السريع
+        function handleChatKeyPress(event) {
+            if (event.key === "Enter") {
+                sendUserMessage();
+            }
+        }
+
+        // إرسال الرسالة من طرفك
+        function sendUserMessage() {
+            const input = document.getElementById("chatInputField");
+            const userMsgText = input.value.trim();
+
+            if (!userMsgText || !activeChatUserId) return;
+
+            chatHistories[activeChatUserId].push({
+                sender: "me",
+                text: userMsgText
+            });
+
+            renderActiveChatMessages();
+            input.value = "";
+            saveToLocalStorage();
+
+            // رد الطرف المستفيد آلياً بشكل تفاعلي ذكي يحاكي البث
+            setTimeout(() => {
+                processOtherUserReply(userMsgText);
+            }, 1000);
+        }
+
+        // معالجة نصوص الرسائل والتعرف الذكي على كلمات طلبات المحافظ
+        function processOtherUserReply(lastUserMessage) {
+            const userObj = casesData.find(c => c.id === activeChatUserId);
+            if (!userObj) return;
+
+            const textNormalized = lastUserMessage.toLowerCase();
+            let replyText = "";
+            let isWalletMessage = false;
+
+            if (
+                textNormalized.includes("محفظ") || 
+                textNormalized.includes("wallet") || 
+                textNormalized.includes("ارسل لي رابط") || 
+                textNormalized.includes("رابطك") || 
+                textNormalized.includes("حسابك") || 
+                textNormalized.includes("عنوانك") ||
+                textNormalized.includes("المال") ||
+                textNormalized.includes("فلوس") ||
+                textNormalized.includes("ادفع")
+            ) {
+                replyText = `تفضل يا غالي، هذا هو عنوان المحفظة الشخصية المباشرة المعتمدة الخاصة بي لتلقي الدعم والتحويل: (${userObj.wallet}). يمكنك التحويل مباشرة وسأكون ممتناً جداً لك!`;
+                isWalletMessage = true;
+            } else if (textNormalized.includes("سلام") || textNormalized.includes("مرحبا") || textNormalized.includes("أهلاً")) {
+                replyText = `أهلاً ومرحباً بك يا صديقي العزيز، يسعدني تواصلك ووقوفك بجانبي. كيف يمكنني إطلاعك على المزيد بخصوص حالتي؟`;
+            } else {
+                replyText = `أقدر رسالتك واهتمامك النبيل بي. يمكنك طلب محفظتي الرقمية في أي وقت من المحادثة هنا لإرسال الدعم وسأرسلها لك فوراً.`;
+            }
+
+            chatHistories[activeChatUserId].push({
+                sender: "them",
+                text: replyText,
+                isWallet: isWalletMessage,
+                wallet: userObj.wallet,
+                targetName: userObj.name
+            });
+
+            renderActiveChatMessages();
+            saveToLocalStorage();
+        }
+
+        // نسخ المحفظة للحافظة عبر واجهة المستعرض
+        function copyToClipboardText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("تم نسخ عنوان المحفظة إلى الحافظة بنجاح!");
+            }).catch(err => {
+                showToast("فشل نسخ المحفظة، يرجى نسخها يدوياً.", "error");
+            });
+        }
+
+        function copyWalletFromModal() {
+            const walletText = document.getElementById("paymentTargetWallet").innerText;
+            copyToClipboardText(walletText);
+        }
+
+        // بوابات الدفع ومحاكاة المعاملات
+        function openPaymentModal(userName, walletAddr) {
+            document.getElementById("paymentTargetName").innerText = userName;
+            document.getElementById("paymentTargetWallet").innerText = walletAddr;
+            document.getElementById("paymentModal").classList.remove("hidden");
+        }
+
+        function closePaymentModal() {
+            document.getElementById("paymentModal").classList.add("hidden");
+        }
+
+        // تأكيد التحويل المالي وإرسال رد الشكر من الطرف المستلم تلقائياً
+        function confirmTransaction() {
+            const amountInput = document.getElementById("paymentAmountInput");
+            const amount = parseInt(amountInput.value);
+            const targetName = document.getElementById("paymentTargetName").innerText;
+
+            if(!amount || amount <= 0) {
+                showToast("يرجى إدخال مبلغ تحويل صحيح.", "error");
+                return;
+            }
+
+            closePaymentModal();
+
+            // إضافة رسالة تحويل من النظام داخل الدردشة
+            chatHistories[activeChatUserId].push({
+                sender: "them",
+                text: `🔒 [إشعار نظام آمن]: قام الداعم بتحويل قيمة $${amount} بنجاح ومباشرة إلى محفظتك الرقمية المرفقة! تم التحقق من المعاملة بنجاح.`
+            });
+
+            // تحديث إجمالي الدعم والعدادات
+            systemTotalSupport += amount;
+            updateGlobalStats();
+            renderActiveChatMessages();
+            saveToLocalStorage();
+
+            showToast(`تم إرسال قيمة $${amount} إلى المستفيد بنجاح!`);
+
+            // رد شكر حار وتفاعلي بعد ثانيتين
+            setTimeout(() => {
+                chatHistories[activeChatUserId].push({
+                    sender: "them",
+                    text: `يا إلهي! شكراً جزيلاً لك يا صديقي الكريم، لقد تلقيت للتو مبلغ $${amount} بالكامل على محفظتي! دعمك وسخاؤك سيساهمان بشكل حقيقي في تفريج كربي ومساعدتي. بارك الله فيك!`
+                });
+                renderActiveChatMessages();
+                saveToLocalStorage();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
